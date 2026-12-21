@@ -59,9 +59,10 @@ uv run python scripts/build_macos_app.py
 
 ### macOS DMG 发版
 
-公开发布时使用 PyInstaller 生成自包含的 `LiWeChat.app`，再创建 DMG。构建脚本默认使用
-ad-hoc 签名，适合本机验收；GitHub Actions 发版工作流会使用 Developer ID 签名并调用
-Apple notarization，随后上传 Apple Silicon 和 Intel 两个 DMG 及 SHA-256 校验文件。
+公开发布时使用 PyInstaller 生成自包含的 `LiWeChat.app`，再创建 DMG。当前 GitHub
+Actions 发版工作流使用 ad-hoc 签名，适合直接下载体验；没有 Apple Developer ID
+签名和 notarization，因此 macOS 首次打开可能显示开发者验证提示。构建脚本支持传入
+Developer ID identity 和 notarization profile，后续可以无缝切换到公证发布。
 
 本机验收可以执行：
 
@@ -72,10 +73,9 @@ uv run python scripts/build_macos_release.py --check
 uv run python scripts/build_macos_release.py
 ```
 
-产物位于 `dist/macos/LiWeChat-macos-<架构>.dmg`。公开发版使用 GitHub Actions 的
-`macOS release` 工作流，需要配置 `APPLE_CERTIFICATE_P12`、`APPLE_CERTIFICATE_PASSWORD`、
-`MACOS_SIGNING_IDENTITY`、`APPLE_ID`、`APPLE_TEAM_ID` 和
-`APPLE_APP_SPECIFIC_PASSWORD` secrets。工作流由 `v*` 标签或手动输入 release tag 触发。
+产物位于 `dist/macos/LiWeChat-macos-<架构>.dmg`。GitHub Actions 的 `macOS release`
+工作流由 `v*` 标签或手动输入 release tag 触发，并上传 Apple Silicon、Intel DMG 和
+SHA-256 校验文件。
 
 ### 方式二：浏览器界面 / 命令行
 
@@ -119,7 +119,13 @@ uv run python scripts/build_windows_exe.py
 
 下面的截图来自 Playwright 合成测试夹具，右上角的标记用于提醒读者，画面不含真实个人数据。
 
-![iPhone 备份诊断与本地 Vault 管理界面](docs/images/liwechat-backup-diagnostics.png)
+<p>
+  <img src="docs/images/liwechat-backup-diagnostics.png" alt="iPhone 备份诊断与本地 Vault 管理界面" width="100%" />
+</p>
+<p>
+  <img src="docs/images/liwechat-analytics.png" alt="本地 Vault 存储与统计分析界面" width="49%" />
+  <img src="docs/images/liwechat-export-studio.png" alt="多格式导出工作室界面" width="49%" />
+</p>
 
 截图展示了备份路径自动纠正、设备信息、完整性抽样提示、内置 iOS 消息压缩字典和本地数据库维护入口。
 

@@ -25,13 +25,6 @@ jobs:
           - os: macos-15-intel
             arch: x86_64
     runs-on: ${{ matrix.os }}
-    env:
-      APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -56,37 +49,6 @@ jobs:
         with:
           version: 10
 
-      - name: Import Developer ID certificate
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$APPLE_CERTIFICATE_P12"
-          test -n "$APPLE_CERTIFICATE_PASSWORD"
-          test -n "$MACOS_SIGNING_IDENTITY"
-          KEYCHAIN_PATH="$RUNNER_TEMP/liwechat-signing.keychain-db"
-          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
-          CERT_PATH="$RUNNER_TEMP/developer-id.p12"
-          echo "$APPLE_CERTIFICATE_P12" | base64 --decode > "$CERT_PATH"
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-          security list-keychains -d user -s "$KEYCHAIN_PATH"
-          security default-keychain -s "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-
-      - name: Store notarization credentials
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$APPLE_ID"
-          test -n "$APPLE_TEAM_ID"
-          test -n "$APPLE_APP_SPECIFIC_PASSWORD"
-          xcrun notarytool store-credentials liwechat-notary \
-            --apple-id "$APPLE_ID" \
-            --team-id "$APPLE_TEAM_ID" \
-            --password "$APPLE_APP_SPECIFIC_PASSWORD"
-
       - name: Set release version
         shell: bash
         run: |
@@ -102,13 +64,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run build
 
-      - name: Build, sign, notarize, and checksum DMG
+      - name: Build ad-hoc signed and checksummed DMG
         run: >-
           uv run python scripts/build_macos_release.py
           --output "dist/macos/${{ matrix.arch }}"
-          --identity "$MACOS_SIGNING_IDENTITY"
-          --require-developer-id
-          --notary-profile liwechat-notary
+          --identity "-"
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
