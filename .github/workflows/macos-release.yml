@@ -26,9 +26,6 @@ jobs:
             arch: x86_64
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout release metadata
-        uses: actions/checkout@v4
-
       - name: Check out source
         uses: actions/checkout@v4
 
@@ -88,6 +85,9 @@ jobs:
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
+      - name: Checkout release metadata
+        uses: actions/checkout@v4
+
       - name: Download macOS artifacts
         uses: actions/download-artifact@v4
         with:
