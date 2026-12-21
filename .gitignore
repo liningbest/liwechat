@@ -1,0 +1,35 @@
+# Local test data & sensitive exports
+test_backup/
+.liwechat/
+LiWeChat.app/
+
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+*.tsbuildinfo
+dist/
+build/
+
+# SQLite databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Frontend
+node_modules/
+
+# OS
+.DS_Store
+
+# Playwright browser tests
+web/e2e/.fixtures.json
+web/test-results/
+web/playwright-report/

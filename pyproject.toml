@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "liwechat"
+version = "0.1.0"
+description = "Local-first WeChat chat history, media, and backup archive manager (macOS primary, Windows-ready)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.12",
+    "rich>=13",
+    "pycryptodome>=3.20",
+    "pillow>=10",
+    "zstandard>=0.22",
+    "sqlcipher3>=0.6",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "pywebview>=5; sys_platform == 'darwin' or sys_platform == 'win32'",
+    "pyobjc-framework-vision>=13; sys_platform == 'darwin'",
+    "pypdf>=5",
+]
+
+[project.optional-dependencies]
+media = ["av>=11", "silk-python>=0.2.8"]
+voice = ["faster-whisper>=1.0", "soxr>=0.3", "numpy>=1.24"]
+dev = ["pytest>=8", "httpx2>=2.18"]
+windows = ["pyinstaller>=6.10"]
+macos = ["pyinstaller>=6.10"]
+
+[project.scripts]
+liwechat = "liwechat.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/liwechat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,59 @@
+name: Windows desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "scripts/build_windows_exe.py"
+      - "scripts/windows_launcher.py"
+      - "web/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/windows-exe.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install Python dependencies
+        run: uv sync --extra windows --extra media
+
+      - name: Build frontend
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Build LiWeChat.exe
+        run: uv run python scripts/build_windows_exe.py
+
+      - name: Upload portable desktop application
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiWeChat-windows-x64
+          path: dist/windows/LiWeChat
+          if-no-files-found: error
