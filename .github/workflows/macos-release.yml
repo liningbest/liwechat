@@ -95,11 +95,27 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Prepare release notes with direct downloads
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          cp .github/release-intro.md release-notes.md
+          cat >> release-notes.md <<EOF
+
+          ### 直接下载
+
+          - [macOS Apple Silicon DMG](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/LiWeChat-macos-arm64.dmg)
+          - [macOS Apple Silicon SHA-256](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/LiWeChat-macos-arm64.dmg.sha256)
+          - [macOS Intel DMG](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/LiWeChat-macos-x86_64.dmg)
+          - [macOS Intel SHA-256](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/LiWeChat-macos-x86_64.dmg.sha256)
+          - [Windows x64 ZIP](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/LiWeChat-windows-x64.zip)
+          EOF
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          body_path: .github/release-intro.md
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             release-assets/*.dmg
