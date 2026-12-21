@@ -2,6 +2,11 @@ name: Windows desktop build
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.1.0"
+        required: true
+        type: string
   push:
     paths:
       - "src/**"
@@ -11,6 +16,11 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/windows-exe.yml"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -51,9 +61,35 @@ jobs:
       - name: Build LiWeChat.exe
         run: uv run python scripts/build_windows_exe.py
 
+      - name: Create portable ZIP
+        shell: pwsh
+        run: Compress-Archive -Path dist/windows/LiWeChat -DestinationPath dist/LiWeChat-windows-x64.zip -Force
+
       - name: Upload portable desktop application
         uses: actions/upload-artifact@v4
         with:
           name: LiWeChat-windows-x64
-          path: dist/windows/LiWeChat
+          path: |
+            dist/windows/LiWeChat
+            dist/LiWeChat-windows-x64.zip
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: build-windows
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: LiWeChat-windows-x64
+          path: release-assets
+
+      - name: Publish Windows asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: release-assets/LiWeChat-windows-x64.zip

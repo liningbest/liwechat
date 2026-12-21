@@ -110,7 +110,8 @@ uv run python scripts/build_windows_exe.py
 构建完成后双击 `dist\windows\LiWeChat\LiWeChat.exe`。首次构建前可以运行
 `uv run python scripts/build_windows_exe.py --check` 检查前端产物和打包资源。
 仓库中的 `Windows desktop build` 工作流也会在 GitHub Actions 的 Windows runner
-上构建并上传 `LiWeChat-windows-x64` 便携版产物。
+上构建并上传 `LiWeChat-windows-x64` 便携版产物。推送 `v*` 标签时，工作流还会把
+`LiWeChat-windows-x64.zip` 加入 GitHub Release。
 应用数据默认保存在 `%USERPROFILE%\.liwechat`，也可以通过 `LIWECHAT_VAULT`
 环境变量更改 Vault 路径。
 
