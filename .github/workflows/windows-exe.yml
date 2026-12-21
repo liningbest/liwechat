@@ -26,6 +26,9 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
+      - name: Checkout release metadata
+        uses: actions/checkout@v4
+
       - name: Check out source
         uses: actions/checkout@v4
 
