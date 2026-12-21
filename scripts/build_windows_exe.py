@@ -18,13 +18,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_DIST = REPO_ROOT / "web" / "dist"
 IOS_DICT = REPO_ROOT / "src" / "liwechat" / "media" / "dicts" / "ios_msg_dict_5.zdict"
 LAUNCHER = REPO_ROOT / "scripts" / "windows_launcher.py"
+WINDOWS_ICON = REPO_ROOT / "docs" / "images" / "logo.ico"
 DEFAULT_OUTPUT = REPO_ROOT / "dist" / "windows"
 
 
 def _validate_inputs() -> None:
     missing = [
         str(path.relative_to(REPO_ROOT))
-        for path in (WEB_DIST / "index.html", IOS_DICT, LAUNCHER)
+        for path in (WEB_DIST / "index.html", IOS_DICT, LAUNCHER, WINDOWS_ICON)
         if not path.is_file()
     ]
     if missing:
@@ -44,6 +45,8 @@ def _build_args(output_dir: Path, work_dir: Path, spec_dir: Path) -> list[str]:
         "--windowed",
         "--name",
         "LiWeChat",
+        "--icon",
+        str(WINDOWS_ICON),
         "--distpath",
         str(output_dir),
         "--workpath",

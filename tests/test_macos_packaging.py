@@ -79,7 +79,6 @@ def test_macos_release_workflow_has_signed_dual_arch_release() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "macos-release.yml").read_text()
     assert "macos-15" in workflow
     assert "macos-15-intel" in workflow
-    assert "APPLE_CERTIFICATE_P12" in workflow
-    assert "--require-developer-id" in workflow
-    assert "notarytool store-credentials" in workflow
+    assert '--identity "-"' in workflow
+    assert "Build ad-hoc signed and checksummed DMG" in workflow
     assert "softprops/action-gh-release@v2" in workflow

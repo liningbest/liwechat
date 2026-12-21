@@ -1,5 +1,9 @@
 # LiWeChat
 
+<p align="center">
+  <img src="docs/images/logo.svg" alt="LiWeChat Logo" width="128" />
+</p>
+
 [![Windows desktop build](https://github.com/liningbest/liwechat/actions/workflows/windows-exe.yml/badge.svg)](https://github.com/liningbest/liwechat/actions/workflows/windows-exe.yml)
 [![macOS release](https://github.com/liningbest/liwechat/actions/workflows/macos-release.yml/badge.svg)](https://github.com/liningbest/liwechat/actions/workflows/macos-release.yml)
 [![Latest release](https://img.shields.io/github/v/release/liningbest/liwechat?display_name=tag)](https://github.com/liningbest/liwechat/releases)

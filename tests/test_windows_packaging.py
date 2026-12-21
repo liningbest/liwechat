@@ -28,6 +28,8 @@ def test_windows_build_inputs_and_data_layout() -> None:
     )
     assert "--onedir" in args
     assert "--windowed" in args
+    assert "--icon" in args
+    assert any("docs/images/logo.ico" in value for value in args)
     assert any("web/dist" in value and "liwechat/static" in value for value in args)
     assert any("ios_msg_dict_5.zdict" in value and "liwechat/media/dicts" in value for value in args)
     assert str(REPO_ROOT / "scripts" / "windows_launcher.py") in args
